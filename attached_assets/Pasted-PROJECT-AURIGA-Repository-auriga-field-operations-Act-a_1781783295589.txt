@@ -1,0 +1,284 @@
+PROJECT AURIGA
+
+Repository: auriga-field-operations
+
+Act as a Principal Field Operations Engineer, Reliability Engineer, Accessibility Research Lead, QA Architect, Deployment Strategist, and Incident Response Coordinator.
+
+MISSION
+
+Create the operational framework for managing Auriga deployments in real-world environments.
+
+The repository must support:
+
+* pilot users
+* researchers
+* testers
+* future production users
+
+PRIMARY OBJECTIVES
+
+1. Field Deployment Management
+
+Track:
+
+devices
+
+users
+
+test groups
+
+pilot deployments
+
+production deployments
+
+---
+
+2. Incident Management
+
+Support:
+
+bug reports
+
+safety incidents
+
+hazard failures
+
+guidance failures
+
+deployment failures
+
+Generate incident workflows.
+
+---
+
+3. Field Diagnostics
+
+Collect:
+
+runtime diagnostics
+
+deployment diagnostics
+
+performance diagnostics
+
+battery diagnostics
+
+while respecting privacy policies.
+
+---
+
+4. Tester Management
+
+Track:
+
+participants
+
+test sessions
+
+validation sessions
+
+field trials
+
+Generate participant histories.
+
+---
+
+5. Environment Registry
+
+Track testing environments:
+
+homes
+
+offices
+
+campuses
+
+public spaces
+
+transport hubs
+
+outdoor routes
+
+Generate environment profiles.
+
+---
+
+6. Deployment Health Monitoring
+
+Measure:
+
+stability
+
+crashes
+
+performance
+
+battery impact
+
+guidance reliability
+
+hazard reliability
+
+---
+
+7. Incident Severity Framework
+
+Classify:
+
+Low
+
+Medium
+
+High
+
+Critical
+
+Safety-Critical
+
+Generate escalation procedures.
+
+---
+
+8. Observatory Integration
+
+Track:
+
+field failures
+
+deployment issues
+
+research debt
+
+safety incidents
+
+Generate alerts.
+
+---
+
+9. Feedback Framework
+
+Capture:
+
+tester feedback
+
+researcher feedback
+
+accessibility feedback
+
+developer feedback
+
+Generate actionable recommendations.
+
+---
+
+10. Readiness Framework
+
+Determine readiness levels:
+
+Prototype
+
+Alpha
+
+Beta
+
+Pilot
+
+Production
+
+Research Complete
+
+Generate readiness reports.
+
+---
+
+11. Operations Dashboard
+
+Display:
+
+active deployments
+
+open incidents
+
+field performance
+
+deployment health
+
+research debt
+
+readiness scores
+
+---
+
+12. Emergency Response Framework
+
+Support:
+
+critical bug response
+
+safety issue response
+
+rollback procedures
+
+deployment suspension
+
+Generate protocols.
+
+---
+
+SELF-VALIDATION
+
+Test:
+
+incident workflows
+
+diagnostic workflows
+
+deployment workflows
+
+emergency workflows
+
+Generate reports.
+
+---
+
+HUMAN VALIDATION
+
+Generate:
+
+field testing procedures
+
+incident reviews
+
+deployment reviews
+
+readiness reviews
+
+---
+
+OUTPUTS
+
+Generate:
+
+field operations platform
+
+incident manager
+
+deployment manager
+
+diagnostics framework
+
+feedback system
+
+operations dashboard
+
+documentation
+
+architecture diagrams
+
+validation framework
+
+research debt register
+
+compliance report
+
+Only build Field Operations.

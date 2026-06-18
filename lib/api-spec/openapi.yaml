@@ -1,22 +1,41 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Auriga Field Operations API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: deployments
+    description: Deployment management
+  - name: incidents
+    description: Incident management
+  - name: devices
+    description: Device management
+  - name: testers
+    description: Tester and participant management
+  - name: sessions
+    description: Test session management
+  - name: environments
+    description: Environment registry
+  - name: feedback
+    description: Feedback management
+  - name: readiness
+    description: Readiness assessments
+  - name: diagnostics
+    description: Field diagnostics
+  - name: dashboard
+    description: Dashboard and summary views
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +43,851 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ─── Dashboard ───
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get operations dashboard summary
+      responses:
+        "200":
+          description: Summary stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/deployment-health:
+    get:
+      operationId: getDeploymentHealth
+      tags: [dashboard]
+      summary: Get deployment health metrics
+      responses:
+        "200":
+          description: Health metrics list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DeploymentHealth"
+
+  /dashboard/recent-incidents:
+    get:
+      operationId: getRecentIncidents
+      tags: [dashboard]
+      summary: Get recent incidents feed
+      responses:
+        "200":
+          description: Recent incidents
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Incident"
+
+  # ─── Deployments ───
+  /deployments:
+    get:
+      operationId: listDeployments
+      tags: [deployments]
+      summary: List all deployments
+      responses:
+        "200":
+          description: List of deployments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Deployment"
+    post:
+      operationId: createDeployment
+      tags: [deployments]
+      summary: Create a new deployment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeploymentInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Deployment"
+
+  /deployments/{id}:
+    get:
+      operationId: getDeployment
+      tags: [deployments]
+      summary: Get a deployment by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deployment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Deployment"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateDeployment
+      tags: [deployments]
+      summary: Update a deployment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeploymentUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Deployment"
+    delete:
+      operationId: deleteDeployment
+      tags: [deployments]
+      summary: Delete a deployment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── Incidents ───
+  /incidents:
+    get:
+      operationId: listIncidents
+      tags: [incidents]
+      summary: List all incidents
+      responses:
+        "200":
+          description: List of incidents
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Incident"
+    post:
+      operationId: createIncident
+      tags: [incidents]
+      summary: Report a new incident
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IncidentInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Incident"
+
+  /incidents/{id}:
+    get:
+      operationId: getIncident
+      tags: [incidents]
+      summary: Get incident by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Incident
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Incident"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateIncident
+      tags: [incidents]
+      summary: Update incident status/details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IncidentUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Incident"
+    delete:
+      operationId: deleteIncident
+      tags: [incidents]
+      summary: Delete an incident
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /incidents/severity-counts:
+    get:
+      operationId: getIncidentSeverityCounts
+      tags: [incidents]
+      summary: Get incident counts by severity
+      responses:
+        "200":
+          description: Severity breakdown
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SeverityCounts"
+
+  # ─── Devices ───
+  /devices:
+    get:
+      operationId: listDevices
+      tags: [devices]
+      summary: List all devices
+      responses:
+        "200":
+          description: List of devices
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Device"
+    post:
+      operationId: createDevice
+      tags: [devices]
+      summary: Register a new device
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeviceInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Device"
+
+  /devices/{id}:
+    get:
+      operationId: getDevice
+      tags: [devices]
+      summary: Get device by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Device
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Device"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateDevice
+      tags: [devices]
+      summary: Update device details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeviceUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Device"
+    delete:
+      operationId: deleteDevice
+      tags: [devices]
+      summary: Delete a device
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── Testers ───
+  /testers:
+    get:
+      operationId: listTesters
+      tags: [testers]
+      summary: List all testers/participants
+      responses:
+        "200":
+          description: List of testers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Tester"
+    post:
+      operationId: createTester
+      tags: [testers]
+      summary: Register a new tester
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TesterInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tester"
+
+  /testers/{id}:
+    get:
+      operationId: getTester
+      tags: [testers]
+      summary: Get tester by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Tester
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tester"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateTester
+      tags: [testers]
+      summary: Update tester details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TesterUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tester"
+    delete:
+      operationId: deleteTester
+      tags: [testers]
+      summary: Delete a tester
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── Sessions ───
+  /sessions:
+    get:
+      operationId: listSessions
+      tags: [sessions]
+      summary: List all test sessions
+      responses:
+        "200":
+          description: List of sessions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Session"
+    post:
+      operationId: createSession
+      tags: [sessions]
+      summary: Create a new test session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SessionInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+
+  /sessions/{id}:
+    get:
+      operationId: getSession
+      tags: [sessions]
+      summary: Get session by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateSession
+      tags: [sessions]
+      summary: Update session details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SessionUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+    delete:
+      operationId: deleteSession
+      tags: [sessions]
+      summary: Delete a session
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── Environments ───
+  /environments:
+    get:
+      operationId: listEnvironments
+      tags: [environments]
+      summary: List all testing environments
+      responses:
+        "200":
+          description: List of environments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Environment"
+    post:
+      operationId: createEnvironment
+      tags: [environments]
+      summary: Register a new environment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EnvironmentInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Environment"
+
+  /environments/{id}:
+    get:
+      operationId: getEnvironment
+      tags: [environments]
+      summary: Get environment by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Environment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Environment"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateEnvironment
+      tags: [environments]
+      summary: Update environment details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EnvironmentUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Environment"
+    delete:
+      operationId: deleteEnvironment
+      tags: [environments]
+      summary: Delete an environment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── Feedback ───
+  /feedback:
+    get:
+      operationId: listFeedback
+      tags: [feedback]
+      summary: List all feedback entries
+      responses:
+        "200":
+          description: List of feedback
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Feedback"
+    post:
+      operationId: createFeedback
+      tags: [feedback]
+      summary: Submit new feedback
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FeedbackInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Feedback"
+
+  /feedback/{id}:
+    get:
+      operationId: getFeedback
+      tags: [feedback]
+      summary: Get feedback by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Feedback
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Feedback"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateFeedback
+      tags: [feedback]
+      summary: Update feedback entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FeedbackUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Feedback"
+    delete:
+      operationId: deleteFeedback
+      tags: [feedback]
+      summary: Delete feedback
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── Readiness ───
+  /readiness:
+    get:
+      operationId: listReadiness
+      tags: [readiness]
+      summary: List all readiness assessments
+      responses:
+        "200":
+          description: List of readiness assessments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Readiness"
+    post:
+      operationId: createReadiness
+      tags: [readiness]
+      summary: Create a readiness assessment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReadinessInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Readiness"
+
+  /readiness/{id}:
+    get:
+      operationId: getReadiness
+      tags: [readiness]
+      summary: Get readiness assessment by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Readiness
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Readiness"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateReadiness
+      tags: [readiness]
+      summary: Update readiness assessment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReadinessUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Readiness"
+    delete:
+      operationId: deleteReadiness
+      tags: [readiness]
+      summary: Delete a readiness assessment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── Diagnostics ───
+  /diagnostics:
+    get:
+      operationId: listDiagnostics
+      tags: [diagnostics]
+      summary: List diagnostic records
+      responses:
+        "200":
+          description: List of diagnostics
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Diagnostic"
+    post:
+      operationId: createDiagnostic
+      tags: [diagnostics]
+      summary: Submit a diagnostic record
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DiagnosticInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Diagnostic"
+
+  /diagnostics/{id}:
+    get:
+      operationId: getDiagnostic
+      tags: [diagnostics]
+      summary: Get diagnostic record by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Diagnostic
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Diagnostic"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteDiagnostic
+      tags: [diagnostics]
+      summary: Delete a diagnostic record
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +898,724 @@ components:
       required:
         - status
 
+    # ─── Dashboard ───
+    DashboardSummary:
+      type: object
+      required:
+        - activeDeployments
+        - openIncidents
+        - criticalIncidents
+        - totalDevices
+        - activeTesters
+        - pendingFeedback
+        - avgReadinessScore
+        - totalSessions
+      properties:
+        activeDeployments:
+          type: integer
+        openIncidents:
+          type: integer
+        criticalIncidents:
+          type: integer
+        totalDevices:
+          type: integer
+        activeTesters:
+          type: integer
+        pendingFeedback:
+          type: integer
+        avgReadinessScore:
+          type: number
+        totalSessions:
+          type: integer
+
+    DeploymentHealth:
+      type: object
+      required:
+        - deploymentId
+        - name
+        - stabilityScore
+        - crashRate
+        - batteryImpact
+        - guidanceReliability
+        - hazardReliability
+        - status
+      properties:
+        deploymentId:
+          type: integer
+        name:
+          type: string
+        stabilityScore:
+          type: number
+        crashRate:
+          type: number
+        batteryImpact:
+          type: number
+        guidanceReliability:
+          type: number
+        hazardReliability:
+          type: number
+        status:
+          type: string
+
+    SeverityCounts:
+      type: object
+      required:
+        - low
+        - medium
+        - high
+        - critical
+        - safetyCritical
+      properties:
+        low:
+          type: integer
+        medium:
+          type: integer
+        high:
+          type: integer
+        critical:
+          type: integer
+        safetyCritical:
+          type: integer
+
+    # ─── Deployment ───
+    Deployment:
+      type: object
+      required:
+        - id
+        - name
+        - stage
+        - status
+        - createdAt
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        stage:
+          type: string
+          enum: [pilot, production, test]
+        status:
+          type: string
+          enum: [active, suspended, completed, failed]
+        description:
+          type: ["string", "null"]
+        environmentId:
+          type: ["integer", "null"]
+        deviceCount:
+          type: integer
+        testerCount:
+          type: integer
+        version:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        updatedAt:
+          type: ["string", "null"]
+
+    DeploymentInput:
+      type: object
+      required:
+        - name
+        - stage
+      properties:
+        name:
+          type: string
+          minLength: 1
+        stage:
+          type: string
+          enum: [pilot, production, test]
+        status:
+          type: string
+          enum: [active, suspended, completed, failed]
+        description:
+          type: string
+        environmentId:
+          type: integer
+        version:
+          type: string
+
+    DeploymentUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        stage:
+          type: string
+          enum: [pilot, production, test]
+        status:
+          type: string
+          enum: [active, suspended, completed, failed]
+        description:
+          type: string
+        environmentId:
+          type: integer
+        version:
+          type: string
+
+    # ─── Incident ───
+    Incident:
+      type: object
+      required:
+        - id
+        - title
+        - type
+        - severity
+        - status
+        - createdAt
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: ["string", "null"]
+        type:
+          type: string
+          enum: [bug, safety, hazard, guidance, deployment]
+        severity:
+          type: string
+          enum: [low, medium, high, critical, safety_critical]
+        status:
+          type: string
+          enum: [open, investigating, resolved, closed]
+        deploymentId:
+          type: ["integer", "null"]
+        deviceId:
+          type: ["integer", "null"]
+        testerId:
+          type: ["integer", "null"]
+        resolution:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        updatedAt:
+          type: ["string", "null"]
+
+    IncidentInput:
+      type: object
+      required:
+        - title
+        - type
+        - severity
+      properties:
+        title:
+          type: string
+          minLength: 1
+        description:
+          type: string
+        type:
+          type: string
+          enum: [bug, safety, hazard, guidance, deployment]
+        severity:
+          type: string
+          enum: [low, medium, high, critical, safety_critical]
+        deploymentId:
+          type: integer
+        deviceId:
+          type: integer
+        testerId:
+          type: integer
+
+    IncidentUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        severity:
+          type: string
+          enum: [low, medium, high, critical, safety_critical]
+        status:
+          type: string
+          enum: [open, investigating, resolved, closed]
+        resolution:
+          type: string
+
+    # ─── Device ───
+    Device:
+      type: object
+      required:
+        - id
+        - identifier
+        - model
+        - status
+        - createdAt
+      properties:
+        id:
+          type: integer
+        identifier:
+          type: string
+        model:
+          type: string
+        firmwareVersion:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [active, inactive, maintenance, retired]
+        deploymentId:
+          type: ["integer", "null"]
+        batteryHealth:
+          type: ["number", "null"]
+        lastSeen:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    DeviceInput:
+      type: object
+      required:
+        - identifier
+        - model
+      properties:
+        identifier:
+          type: string
+          minLength: 1
+        model:
+          type: string
+        firmwareVersion:
+          type: string
+        status:
+          type: string
+          enum: [active, inactive, maintenance, retired]
+        deploymentId:
+          type: integer
+        batteryHealth:
+          type: number
+
+    DeviceUpdate:
+      type: object
+      properties:
+        identifier:
+          type: string
+        model:
+          type: string
+        firmwareVersion:
+          type: string
+        status:
+          type: string
+          enum: [active, inactive, maintenance, retired]
+        deploymentId:
+          type: integer
+        batteryHealth:
+          type: number
+
+    # ─── Tester ───
+    Tester:
+      type: object
+      required:
+        - id
+        - name
+        - role
+        - status
+        - createdAt
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: ["string", "null"]
+        role:
+          type: string
+          enum: [pilot_user, researcher, tester, developer]
+        status:
+          type: string
+          enum: [active, inactive, onboarding, completed]
+        sessionCount:
+          type: integer
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    TesterInput:
+      type: object
+      required:
+        - name
+        - role
+      properties:
+        name:
+          type: string
+          minLength: 1
+        email:
+          type: string
+        role:
+          type: string
+          enum: [pilot_user, researcher, tester, developer]
+        status:
+          type: string
+          enum: [active, inactive, onboarding, completed]
+        notes:
+          type: string
+
+    TesterUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum: [pilot_user, researcher, tester, developer]
+        status:
+          type: string
+          enum: [active, inactive, onboarding, completed]
+        notes:
+          type: string
+
+    # ─── Session ───
+    Session:
+      type: object
+      required:
+        - id
+        - type
+        - status
+        - createdAt
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [test, validation, field_trial]
+        status:
+          type: string
+          enum: [planned, active, completed, aborted]
+        testerId:
+          type: ["integer", "null"]
+        deploymentId:
+          type: ["integer", "null"]
+        environmentId:
+          type: ["integer", "null"]
+        duration:
+          type: ["integer", "null"]
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        updatedAt:
+          type: ["string", "null"]
+
+    SessionInput:
+      type: object
+      required:
+        - type
+      properties:
+        type:
+          type: string
+          enum: [test, validation, field_trial]
+        status:
+          type: string
+          enum: [planned, active, completed, aborted]
+        testerId:
+          type: integer
+        deploymentId:
+          type: integer
+        environmentId:
+          type: integer
+        duration:
+          type: integer
+        notes:
+          type: string
+
+    SessionUpdate:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [test, validation, field_trial]
+        status:
+          type: string
+          enum: [planned, active, completed, aborted]
+        testerId:
+          type: integer
+        deploymentId:
+          type: integer
+        environmentId:
+          type: integer
+        duration:
+          type: integer
+        notes:
+          type: string
+
+    # ─── Environment ───
+    Environment:
+      type: object
+      required:
+        - id
+        - name
+        - type
+        - status
+        - createdAt
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        type:
+          type: string
+          enum: [home, office, campus, public_space, transport_hub, outdoor_route]
+        status:
+          type: string
+          enum: [active, inactive, archived]
+        location:
+          type: ["string", "null"]
+        description:
+          type: ["string", "null"]
+        accessNotes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    EnvironmentInput:
+      type: object
+      required:
+        - name
+        - type
+      properties:
+        name:
+          type: string
+          minLength: 1
+        type:
+          type: string
+          enum: [home, office, campus, public_space, transport_hub, outdoor_route]
+        status:
+          type: string
+          enum: [active, inactive, archived]
+        location:
+          type: string
+        description:
+          type: string
+        accessNotes:
+          type: string
+
+    EnvironmentUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+          enum: [home, office, campus, public_space, transport_hub, outdoor_route]
+        status:
+          type: string
+          enum: [active, inactive, archived]
+        location:
+          type: string
+        description:
+          type: string
+        accessNotes:
+          type: string
+
+    # ─── Feedback ───
+    Feedback:
+      type: object
+      required:
+        - id
+        - source
+        - category
+        - content
+        - status
+        - createdAt
+      properties:
+        id:
+          type: integer
+        source:
+          type: string
+          enum: [tester, researcher, accessibility, developer]
+        category:
+          type: string
+          enum: [usability, performance, safety, guidance, general]
+        content:
+          type: string
+        rating:
+          type: ["integer", "null"]
+        status:
+          type: string
+          enum: [pending, reviewed, actioned, archived]
+        testerId:
+          type: ["integer", "null"]
+        deploymentId:
+          type: ["integer", "null"]
+        sessionId:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+
+    FeedbackInput:
+      type: object
+      required:
+        - source
+        - category
+        - content
+      properties:
+        source:
+          type: string
+          enum: [tester, researcher, accessibility, developer]
+        category:
+          type: string
+          enum: [usability, performance, safety, guidance, general]
+        content:
+          type: string
+          minLength: 1
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        testerId:
+          type: integer
+        deploymentId:
+          type: integer
+        sessionId:
+          type: integer
+
+    FeedbackUpdate:
+      type: object
+      properties:
+        source:
+          type: string
+          enum: [tester, researcher, accessibility, developer]
+        category:
+          type: string
+          enum: [usability, performance, safety, guidance, general]
+        content:
+          type: string
+        rating:
+          type: integer
+        status:
+          type: string
+          enum: [pending, reviewed, actioned, archived]
+
+    # ─── Readiness ───
+    Readiness:
+      type: object
+      required:
+        - id
+        - deploymentId
+        - level
+        - score
+        - createdAt
+      properties:
+        id:
+          type: integer
+        deploymentId:
+          type: integer
+        level:
+          type: string
+          enum: [prototype, alpha, beta, pilot, production, research_complete]
+        score:
+          type: number
+        notes:
+          type: ["string", "null"]
+        criteria:
+          type: ["string", "null"]
+        assessedBy:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        updatedAt:
+          type: ["string", "null"]
+
+    ReadinessInput:
+      type: object
+      required:
+        - deploymentId
+        - level
+        - score
+      properties:
+        deploymentId:
+          type: integer
+        level:
+          type: string
+          enum: [prototype, alpha, beta, pilot, production, research_complete]
+        score:
+          type: number
+          minimum: 0
+          maximum: 100
+        notes:
+          type: string
+        criteria:
+          type: string
+        assessedBy:
+          type: string
+
+    ReadinessUpdate:
+      type: object
+      properties:
+        level:
+          type: string
+          enum: [prototype, alpha, beta, pilot, production, research_complete]
+        score:
+          type: number
+          minimum: 0
+          maximum: 100
+        notes:
+          type: string
+        criteria:
+          type: string
+        assessedBy:
+          type: string
+
+    # ─── Diagnostic ───
+    Diagnostic:
+      type: object
+      required:
+        - id
+        - type
+        - deviceId
+        - createdAt
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [runtime, deployment, performance, battery]
+        deviceId:
+          type: integer
+        deploymentId:
+          type: ["integer", "null"]
+        cpuUsage:
+          type: ["number", "null"]
+        memoryUsage:
+          type: ["number", "null"]
+        batteryLevel:
+          type: ["number", "null"]
+        batteryDrain:
+          type: ["number", "null"]
+        crashCount:
+          type: ["integer", "null"]
+        latency:
+          type: ["number", "null"]
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    DiagnosticInput:
+      type: object
+      required:
+        - type
+        - deviceId
+      properties:
+        type:
+          type: string
+          enum: [runtime, deployment, performance, battery]
+        deviceId:
+          type: integer
+        deploymentId:
+          type: integer
+        cpuUsage:
+          type: number
+        memoryUsage:
+          type: number
+        batteryLevel:
+          type: number
+        batteryDrain:
+          type: number
+        crashCount:
+          type: integer
+        latency:
+          type: number
+        notes:
+          type: string
